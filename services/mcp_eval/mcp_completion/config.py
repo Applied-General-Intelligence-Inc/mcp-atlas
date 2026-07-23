@@ -13,7 +13,7 @@ class Config:
 
     # Server configuration
     HOST: str = os.getenv("HOST", "0.0.0.0")
-    PORT: int = int(os.getenv("PORT", "3000"))
+    PORT: int = int(os.getenv("PORT", "3001"))
 
     # LLM configuration
     LLM_BASE_URL: str = os.getenv("LLM_BASE_URL", "")

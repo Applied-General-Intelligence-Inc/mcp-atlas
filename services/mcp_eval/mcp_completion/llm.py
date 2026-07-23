@@ -23,6 +23,7 @@ class LLMResponse(BaseModel):
 
     message: AssistantMessage
     original_content: Optional[str] = None
+    usage: Optional[Dict[str, Any]] = None
 
 
 def configure_litellm():
@@ -121,7 +122,25 @@ async def create_completion(
             original_message=response.choices[0].message,
         )
 
-        return LLMResponse(message=assistant_message)
+        # Extract token usage from LiteLLM response
+        usage_data = None
+        if hasattr(response, "usage") and response.usage:
+            usage_data = {
+                "prompt_tokens": getattr(response.usage, "prompt_tokens", 0) or 0,
+                "completion_tokens": getattr(response.usage, "completion_tokens", 0) or 0,
+                "total_tokens": getattr(response.usage, "total_tokens", 0) or 0,
+            }
+            # Include cache tokens if present (Anthropic prompt caching)
+            if hasattr(response.usage, "cache_creation_input_tokens"):
+                usage_data["cache_creation_input_tokens"] = getattr(
+                    response.usage, "cache_creation_input_tokens", 0
+                ) or 0
+            if hasattr(response.usage, "cache_read_input_tokens"):
+                usage_data["cache_read_input_tokens"] = getattr(
+                    response.usage, "cache_read_input_tokens", 0
+                ) or 0
+
+        return LLMResponse(message=assistant_message, usage=usage_data)
 
     except Exception as error:
         logger.error(f"LiteLLM completion failed: {error}")

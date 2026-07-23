@@ -57,7 +57,7 @@ logging.basicConfig(
 )
 
 # Configuration - load from environment variables with defaults
-SERVER_URL = os.getenv("SERVER_URL", "http://localhost:3000")
+SERVER_URL = os.getenv("SERVER_URL", "http://localhost:3001")
 
 # Retry configuration
 MAX_RETRY_ATTEMPTS = int(os.getenv("MAX_RETRY_ATTEMPTS", "3"))

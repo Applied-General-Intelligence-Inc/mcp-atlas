@@ -39,6 +39,8 @@ RUN rm -rf /agent-environment/dev_scripts
 RUN uv sync
 
 EXPOSE 1984
+# Expose bridge ports (one per MCP server, up to 36 servers)
+EXPOSE 9001-9036
 
 # Set the entrypoint (this always runs to generate mcp_server_config.json from template)
 ENTRYPOINT ["/agent-environment/entrypoint.sh"]

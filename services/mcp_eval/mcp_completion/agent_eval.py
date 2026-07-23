@@ -48,6 +48,16 @@ async def run_mcp_eval(
 
     all_messages: List[Message] = list(messages)
 
+    # Accumulate token usage across all LLM turns
+    total_usage = {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "num_llm_calls": 0,
+    }
+
     for i in range(max_turns):
         assistant_message = None
         original_content = None
@@ -63,6 +73,14 @@ async def run_mcp_eval(
 
             assistant_message = result.message
             original_content = result.original_content
+
+            # Accumulate usage
+            if result.usage:
+                for key in total_usage:
+                    if key == "num_llm_calls":
+                        total_usage[key] += 1
+                    elif key in result.usage:
+                        total_usage[key] += result.usage[key]
 
         except Exception as error:
             logger.error(f"Model create completion or parsing failed: {error}")
@@ -108,6 +126,9 @@ async def run_mcp_eval(
         else:
             # No more tool calls, agent is done
             break
+
+    # Yield accumulated token usage as final output
+    yield AgentOutput("usage", total_usage)
 
 
 async def handle_run_mcp_eval(
